@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Meridian - Screen Time Manager",
+  "version": "1.0",
+  "description": "Companion extension for Meridian to track and limit screen time.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

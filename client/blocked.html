@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Meridian | Blocked</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; background-color: var(--bg-dark); }
+    .blocked-card { text-align: center; max-width: 500px; padding: 3rem; border: 1px solid var(--alert-red); border-radius: var(--radius-lg); background: var(--bg-panel); box-shadow: 0 0 40px rgba(239, 68, 68, 0.2); }
+    .blocked-card h1 { font-size: 3.5rem; color: var(--alert-red); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 2px; }
+  </style>
+</head>
+<body>
+  <div class="blocked-card">
+    <h1>Blocked</h1>
+    <p style="font-size: 1.25rem; color: var(--text-secondary); margin-bottom: 2rem;">
+      You've exceeded your daily limit for <strong id="site-name" style="color: var(--accent-amber);">this site</strong>.
+    </p>
+    <p style="color: var(--accent-teal); font-weight: 600; margin-bottom: 2rem;">"Focus on what truly matters."</p>
+    <div style="padding: 1rem; border: 1px dashed var(--border-color); border-radius: var(--radius-md); color: var(--text-secondary);">
+      Block resets at Midnight (00:00 UTC).
+    </div>
+  </div>
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const site = urlParams.get('site');
+    if (site) document.getElementById('site-name').textContent = site;
+  </script>
+</body>
+</html>

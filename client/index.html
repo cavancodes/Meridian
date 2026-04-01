@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meridian | Focus Redefined</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    (() => {
+      const token = localStorage.getItem('meridian_token');
+      if (token && window.location.hash !== '#landing-view') {
+        const view = window.location.hash.substring(1) || 'dashboard-view';
+        window.location.hash = '#' + view;
+      }
+    })();
+  </script>
+</head>
+<body class="is-landing">
+
+  <canvas id="webgl-bg"></canvas>
+
+  <svg class="hidden-svg" style="position:absolute;width:0;height:0;">
+    <defs>
+      <filter id="container-glass" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.05 0.05" numOctaves="1" seed="1" result="turbulence"/>
+        <feGaussianBlur in="turbulence" stdDeviation="2" result="blurredNoise"/>
+        <feDisplacementMap in="SourceGraphic" in2="blurredNoise" scale="70" xChannelSelector="R" yChannelSelector="B" result="displaced"/>
+        <feGaussianBlur in="displaced" stdDeviation="4" result="finalBlur"/>
+        <feComposite in="finalBlur" in2="finalBlur" operator="over"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div class="page-content">
+    
+    <div id="persistent-red-banner" class="hidden" style="background: var(--accent-red); color: white; text-align: center; padding: 1rem; font-weight: bold; width: 100%; text-transform: uppercase; letter-spacing: 1px; z-index: 1001; position: relative;">
+       🚨 You have exceeded your focus limit for today. Further tracking is restricted. 🚨
+    </div>
+    <div id="toast-container"></div>
+
+    <header class="dash-nav hidden" id="main-nav">
+      <div class="brand">MERIDIAN</div>
+      <nav class="dash-nav-links" id="nav-links">
+        <a href="#dashboard" class="nav-btn active" data-target="dashboard-view">Dashboard</a>
+        <a href="#sites" class="nav-btn" data-target="sites-view">Sites</a>
+        <a href="#reports" class="nav-btn" data-target="reports-view">Reports</a>
+        <a href="#badges" class="nav-btn" data-target="badges-view">Badges</a>
+      </nav>
+      <button id="logout-btn" class="nav-logout">Log Out</button>
+    </header>
+
+    <main>
+      <!-- LANDING VIEW -->
+      <section id="landing-view" class="view">
+        <header class="landing-nav">
+          <div class="brand">MERIDIAN</div>
+          <nav>
+            <button id="landing-login">Log In</button>
+            <button id="landing-signup">Sign Up</button>
+          </nav>
+        </header>
+
+        <div class="content-wrapper">
+          <div class="hero-box">
+            <div class="hero-inner">
+              <h1 class="hero-head">Take back your time.</h1>
+              <p class="hero-sub">Track smarter. Limit better. Live more.</p>
+
+              <div class="ping-indicator" style="justify-content: center; margin-bottom: 3rem;">
+                <span class="ping-outer"><span class="ping-inner"></span></span>
+                <p class="ping-label">Now tracking your habits</p>
+              </div>
+
+              <a href="#" id="landing-get-started" class="liquid-btn">
+                <div class="liquid-btn-glass"></div>
+                <span class="liquid-btn-text">Get Started →</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 responsive-feature-grid" style="gap: 1.5rem; padding-top: 2rem;">
+            <div class="feature-card">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feature-icon"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <h3>Track Usage</h3>
+              <p>Monitor screen time across all domains.</p>
+            </div>
+            <div class="feature-card">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feature-icon"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <h3>Set Limits</h3>
+              <p>Define boundaries to stay focused.</p>
+            </div>
+            <div class="feature-card">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feature-icon"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              <h3>Block Distractions</h3>
+              <p>Hard blocks prevent doomscrolling.</p>
+            </div>
+            <div class="feature-card">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feature-icon"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+              <h3>Earn Badges</h3>
+              <p>Build streaks and unlock achievements.</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="landing-footer">
+          <p style="margin-bottom: 1rem;">© 2026 Meridian. All rights reserved.</p>
+          <a href="#" id="footer-login">Log In</a>
+          <a href="#" id="footer-signup">Sign Up</a>
+        </footer>
+      </section>
+
+      <!-- AUTH VIEW -->
+      <section id="auth-view" class="view hidden view-max-width" style="display: flex; justify-content: center; align-items: center;">
+        <div class="card" style="width: 100%; max-width: 400px; text-align: center;">
+          <h2 style="color: var(--accent-cyan); font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 1px;">MERIDIAN</h2>
+          <p class="text-muted" style="margin-bottom: 2rem;">Secure your focus.</p>
+          <div style="display: flex; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-subtle);">
+            <button id="tab-login" style="flex: 1; padding: 0.5rem; background: none; border: none; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid var(--accent-cyan); color: var(--text-primary);">Log In</button>
+            <button id="tab-register" style="flex: 1; padding: 0.5rem; background: none; border: none; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent;">Register</button>
+          </div>
+          <form id="auth-form" style="text-align: left;">
+            <input type="email" id="auth-email" placeholder="Email Address" required class="input-field" />
+            <input type="password" id="auth-password" placeholder="Password" required class="input-field" />
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; margin-top: 1rem;" id="auth-submit">Log In</button>
+            <p id="auth-error" class="error-msg"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- DASHBOARD VIEW -->
+      <section id="dashboard-view" class="view hidden view-max-width">
+        <div class="dash-header">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <div class="streak-chip">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor"><path d="M12 2C12 2 8 6 8 11C8 13.5 10 16 10 16C10 16 9 14.5 9 13C9 13 5 15.5 5 19C5 21.5 7 23 12 23C17 23 19 21.5 19 19C19 16 16.5 12.5 16 12.5C16 12.5 17 14 17 16C17 16 19 13.5 19 10C19 6 12 2 12 2Z"/></svg>
+              <span>Current Streak: <span id="dash-streak-count">0</span> Days</span>
+            </div>
+          </div>
+          <div class="limit-chip">Global Limit: <span id="global-daily-limit" style="font-weight:700;">--</span> min</div>
+        </div>
+        
+        <div class="grid dashboard-grid" style="margin-bottom: 2.5rem;">
+          <div class="card">
+            <h3 class="card-header">Today's Focus</h3>
+            <div class="progress-ring-container glow-effect">
+              <svg class="progress-ring" height="160" width="160">
+                <circle class="progress-ring__bg" stroke-width="6" fill="transparent" r="70" cx="80" cy="80"/>
+                <circle class="progress-ring__circle" stroke-width="6" fill="transparent" r="70" cx="80" cy="80" stroke-linecap="round"/>
+              </svg>
+              <div class="progress-text">
+                <h2 id="total-time-used">0h 0m</h2>
+                <span class="text-muted">USED</span>
+              </div>
+            </div>
+            <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem;" id="time-remaining-value">No limit set yet — add one in Sites</p>
+          </div>
+          
+          <div class="card">
+            <h3 class="card-header">Alternative Activities</h3>
+            <div id="suggestions-list">
+               <!-- Populate with activity-pill divs -->
+            </div>
+          </div>
+        </div>
+        
+        <div>
+          <h3 style="color: #fff; font-size: 1.1rem; font-weight: 600; margin-bottom: 1.5rem;">Top Tracked Sites</h3>
+          <div id="dashboard-site-list">
+             <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- SITES VIEW -->
+      <section id="sites-view" class="view hidden view-max-width">
+        <div class="dash-header">
+          <h1 class="page-title">Tracked Sites</h1>
+          <button class="btn btn-primary" id="add-site-btn">+ Add Site</button>
+        </div>
+        
+        <div class="card" style="padding: 0; overflow-x: auto;">
+          <table class="dash-table">
+            <thead>
+              <tr>
+                <th style="padding-left: 1.5rem;">Domain</th>
+                <th>Limits</th>
+                <th style="text-align: right; padding-right: 1.5rem;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sites-table-body">
+               <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div id="site-modal" class="modal hidden">
+        <div class="modal-content">
+          <h2 id="modal-title" style="color: #fff; margin-bottom: 1.5rem;">Add Tracked Site</h2>
+          <form id="site-form">
+            <input type="hidden" id="site-id" />
+            <div class="form-group"><label>Domain</label><input type="text" id="site-domain" class="input-field" placeholder="e.g. youtube.com or paste full URL" required /></div>
+            <div class="form-group"><label>Display Name</label><input type="text" id="site-name" class="input-field" required /></div>
+            <div class="form-group"><label>Daily Limit (mins)</label><input type="number" id="site-daily" class="input-field" min="0" /></div>
+            <div class="form-group"><label>Weekly Limit (mins)</label><input type="number" id="site-weekly" class="input-field" min="0" /></div>
+            <div class="modal-actions">
+              <button type="button" class="btn-outline" id="site-cancel">Cancel</button>
+              <button type="submit" class="btn btn-primary">Save Site</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- REPORTS VIEW -->
+      <section id="reports-view" class="view hidden view-max-width">
+        <div class="dash-header">
+          <h1 class="page-title">Reports</h1>
+          <div class="pill-tab-container">
+            <button class="pill-tab active">Daily</button>
+            <button class="pill-tab">Weekly</button>
+          </div>
+        </div>
+        <div class="card" style="padding: 24px;">
+          <canvas id="usageChart" style="max-height: 400px;"></canvas>
+        </div>
+        <div class="card" style="margin-top: 1.5rem; padding: 0;">
+           <table class="reports-table">
+             <thead><tr><th>Domain</th><th>Time Used</th></tr></thead>
+             <tbody id="reports-table-body"></tbody>
+           </table>
+        </div>
+      </section>
+
+      <!-- BADGES VIEW -->
+      <section id="badges-view" class="view hidden view-max-width">
+        <h1 class="page-title" style="margin-bottom: 2.5rem;">Badges</h1>
+        <div class="grid grid-cols-4" id="badges-container">
+        </div>
+      </section>
+
+    </main>
+  </div>
+  
+  <script src="js/app.js"></script>
+  <script>
+    const canvas = document.getElementById('webgl-bg');
+    if (canvas) {
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const scene = new THREE.Scene();
+
+      const geometry = new THREE.BufferGeometry();
+      const vertices = new Float32Array([
+        -1.0, -1.0, 1.0, -1.0, -1.0, 1.0,
+         1.0, -1.0, 1.0,  1.0, -1.0, 1.0
+      ]);
+      geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 2));
+
+      const material = new THREE.RawShaderMaterial({
+        vertexShader: `attribute vec2 position; void main() { gl_Position = vec4(position, 0.0, 1.0); }`,
+        fragmentShader: `
+          precision highp float;
+          uniform vec2 resolution; uniform float time;
+          uniform float xScale; uniform float yScale; uniform float distortion;
+          void main() {
+            vec2 p = (gl_FragCoord.xy * 2.0 - resolution) / min(resolution.x, resolution.y);
+            float d = length(p) * distortion;
+            float rx = p.x * (1.0 + d); float gx = p.x; float bx = p.x * (1.0 - d);
+            float r = 0.05 / abs(p.y + sin((rx + time) * xScale) * yScale);
+            float g = 0.05 / abs(p.y + sin((gx + time) * xScale) * yScale);
+            float b = 0.05 / abs(p.y + sin((bx + time) * xScale) * yScale);
+            gl_FragColor = vec4(r, g, b, 1.0);
+          }
+        `,
+        uniforms: {
+          resolution: { value: new THREE.Vector2(width, height) },
+          time: { value: 0 }, xScale: { value: 1.0 }, yScale: { value: 0.5 }, distortion: { value: 0.05 }
+        },
+        transparent: true
+      });
+      scene.add(new THREE.Mesh(geometry, material));
+
+      let animationId;
+      function animate() {
+        animationId = requestAnimationFrame(animate);
+        if (document.body.classList.contains('is-landing')) {
+           material.uniforms.time.value += 0.01;
+           renderer.render(scene, camera);
+        }
+      }
+      animate();
+
+      window.addEventListener('resize', () => {
+        width = window.innerWidth; height = window.innerHeight;
+        renderer.setSize(width, height);
+        material.uniforms.resolution.value.set(width, height);
+      });
+      window.addEventListener('unload', () => {
+        cancelAnimationFrame(animationId); geometry.dispose(); material.dispose(); renderer.dispose();
+      });
+    }
+  </script>
+</body>
+</html>
